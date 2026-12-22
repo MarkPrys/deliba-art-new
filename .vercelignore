@@ -1,0 +1,10 @@
+.DS_Store
+.env*
+.studio-data/
+**/.studio-data/
+david-lee-studio/dist/admin/
+public/
+david-lee-studio/dist/assets/*.glb
+david-lee-studio/dist/assets/*.woff
+david-lee-studio/dist/assets/*.mp3
+david-lee-studio/dist/assets/env-*.png

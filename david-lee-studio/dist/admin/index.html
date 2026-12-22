@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Управление картинами — Gella Deliba Studio</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/artwork-crop.css">
+</head>
+<body>
+  <header class="admin-header">
+    <a href="/" class="brand">GELLA DELIBA<span>STUDIO</span></a>
+    <div><a href="/gallery">Галерея ↗</a><button type="button" id="logout" class="quiet" hidden>Выйти</button></div>
+  </header>
+  <main>
+    <section id="login" class="login-card" hidden>
+      <h1>Вход в админку</h1>
+      <form id="login-form">
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="300">
+        <button type="submit" class="primary">Войти →</button>
+        <p id="login-error" class="message" role="alert"></p>
+      </form>
+    </section>
+    <section id="manage" hidden>
+      <div class="page-heading"><div><h1>Картины</h1><p id="catalog-count"></p></div><button type="button" id="new-artwork" class="primary">+ Добавить картину</button></div>
+      <p id="notice" class="message" role="status"></p>
+      <div class="workspace">
+        <div class="catalog-list" aria-label="Список картин"><ul id="artwork-list"></ul><p id="empty-catalog" hidden>В каталоге пока нет картин.</p></div>
+        <section id="editor" class="editor" aria-labelledby="editor-heading" hidden>
+          <h2 id="editor-heading">Новая картина</h2>
+          <form id="artwork-form">
+            <div class="image-field">
+              <div class="image-preview"><img id="artwork-preview" alt="Предпросмотр картины" hidden><span id="preview-placeholder">Изображение картины</span></div>
+              <label for="artwork-image">Изображение</label>
+              <input id="artwork-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-hint">
+              <small id="image-hint">JPG, PNG или WebP, до 8 МБ.</small>
+            </div>
+            <label for="title">Название</label>
+            <input id="title" name="title" required maxlength="120">
+            <div class="number-fields">
+              <div><label for="width">Ширина, см</label><input id="width" name="width" type="number" min="0.01" max="100000" step="0.01"></div>
+              <div><label for="height">Высота, см</label><input id="height" name="height" type="number" min="0.01" max="100000" step="0.01"></div>
+              <div><label for="price">Цена, €</label><input id="price" name="price" type="number" min="0" max="10000000" step="0.01"></div>
+            </div>
+            <label for="description">Описание</label>
+            <textarea id="description" name="description" maxlength="4000" rows="5"></textarea>
+            <label for="category">Категория</label>
+            <select id="category" name="category"><option value="figurative">Фигуративная живопись</option><option value="jazz">Джаз</option></select>
+            <div class="actions"><button id="save-artwork" type="submit" class="primary">Сохранить →</button><button type="button" id="delete-artwork" class="danger" hidden>Удалить</button></div>
+            <p id="form-status" class="message" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+    <p id="startup-status" class="message" role="status">Загрузка…</p>
+  </main>
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title">Удалить картину?</h2>
+    <p id="delete-description"></p>
+    <div class="actions"><form method="dialog"><button class="quiet" autofocus>Отмена</button></form><button class="danger danger-solid" id="confirm-delete" type="button">Удалить</button></div>
+  </dialog>
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

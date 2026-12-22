@@ -1,0 +1,12 @@
+{
+  "name": "gella-deliba-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "check": "node scripts/check.mjs",
+    "test:contact": "node --test scripts/contact.test.mjs",
+    "test:catalog": "node --test scripts/catalog.test.mjs"
+  }
+}

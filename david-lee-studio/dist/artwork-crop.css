@@ -1,0 +1,21 @@
+.artwork-crop {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: min(100%, calc(var(--crop-max-height, 100cqh) * var(--crop-ratio)));
+  aspect-ratio: var(--crop-ratio);
+  margin-inline: auto;
+  box-shadow: 2px 4px 8px #2b140e33;
+}
+
+.artwork-crop > img, .artwork-crop > #dialog-image {
+  position: absolute;
+  top: var(--crop-y);
+  left: var(--crop-x);
+  width: var(--crop-width);
+  height: var(--crop-height);
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  filter: none;
+}

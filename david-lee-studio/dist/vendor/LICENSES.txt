@@ -1,0 +1,17 @@
+Bundled libraries
+
+Three.js 0.160.1
+License: MIT; see THREE-LICENSE.txt
+Source: https://github.com/mrdoob/three.js/tree/r160
+Local change: GLTFLoader.js imports ./BufferGeometryUtils.js to match this directory layout.
+Local change: BufferGeometryUtils.js imports the bundled ./three.module.js.
+
+Cannon ES 0.20.0
+License: MIT; see CANNON-LICENSE.txt
+Source: https://github.com/pmndrs/cannon-es/tree/v0.20.0
+
+Draco WebAssembly decoder, distributed with Three.js r160
+License: Apache License 2.0; see draco/LICENSE.txt
+Source: https://github.com/google/draco
+
+Artwork is separate from the bundled libraries. See the project README.md.

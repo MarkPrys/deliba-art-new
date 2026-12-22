@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Step inside Gella Deliba’s interactive studio. Explore figurative paintings, jazz portraits, Paris scenes, and a room you can make your own.">
+  <title>Gella Deliba — Artist & Studio</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/artwork-crop.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('studio-theme')||'light'}catch{}</script>
+  <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="loader" aria-hidden="true"></div>
+  <div class="scene-wrap" aria-hidden="true"><canvas id="studio-canvas"></canvas><div class="scene-fallback"><div class="fallback-picture"><img id="fallback-artwork" alt=""></div></div></div>
+  <header class="hud">
+    <a class="wordmark" href="/" aria-label="Gella Deliba, home"><span data-scramble="→GELLA">→GELLA</span><span data-scramble="DELIBA">DELIBA</span><small class="wordmark-gesture-hint" role="status" hidden></small></a>
+    <div class="hud-top"><span class="studio-location" data-scramble="ARTIST & PAINTER">ARTIST & PAINTER</span><a href="#contact" data-contact class="email-link" data-scramble="↳ CONTACT THE ARTIST">↳ CONTACT THE ARTIST</a><div class="hud-controls"><button type="button" class="sound-toggle" aria-label="Coastal sounds" aria-pressed="true" hidden>SOUND ON</button><button class="theme-toggle" aria-label="Switch to dark theme" title="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 18h6M10 21h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7v1H9z"/><path d="M12 0v2M3 3l2 2M19 5l2-2M0 10h3M21 10h3"/></svg></button></div></div>
+    <a class="scroll-cue" href="#intro">SCROLL TO EXPLORE <span>↓</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="pill rearrange-button" aria-pressed="false"><span data-scramble="REARRANGE">REARRANGE</span><svg class="dots" viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></button>
+      <a class="pill" href="#works"><span data-scramble="WORKS">WORKS</span><span class="arrow">→</span></a>
+      <a class="pill" href="#exhibitions"><span data-scramble="EXPLORE">EXPLORE</span><span class="arrow">→</span></a>
+      <a class="pill" href="#contact"><span data-scramble="CONTACT">CONTACT</span><span class="arrow">→</span></a>
+    </nav>
+    <div class="rearrange-nav" hidden><button class="pill" id="reset-room">RESET <span>↺</span></button><button class="pill" id="exit-room">EXIT <span>→</span></button></div>
+  </header>
+
+  <main id="main">
+    <div id="home-view">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-copy"><h1 id="hero-heading" class="reveal">↳&nbsp; WELCOME TO<br>MY STUDIO.</h1><a href="/gallery" data-gallery class="pill reveal">GALLERY <span class="arrow">→</span></a></div>
+        <button class="canvas-hint" id="change-painting" aria-label="Change the painting in the studio"><span>↳ CLICK THE CANVAS</span><span>MAKE YOURSELF AT HOME.</span></button>
+      </section>
+      <section class="intro section" id="intro"><p class="statement reveal">↳&nbsp; A STUDIO OF COLOUR AND RHYTHM. JAZZ MUSICIANS, ELEGANT FIGURES, AND PARISIAN SCENES COME TO LIFE IN TEXTURED LAYERS OF OIL AND ACRYLIC.</p><div class="artist-profile reveal" id="artist-info"><span>THE ARTIST</span><div><h2>GELLA DELIBA</h2><p id="artist-biography"></p><button class="pill" data-contact type="button">CONTACT THE ARTIST <span>→</span></button></div></div></section>
+      <section id="works" class="works section" aria-labelledby="works-heading">
+        <div class="section-heading reveal"><h2 id="works-heading">FEATURED</h2><div class="slider-controls"><button id="works-prev" aria-label="Previous artworks">←</button><button id="works-next" aria-label="Next artworks">→</button></div><a href="/gallery" data-gallery class="pill">ALL WORK <span class="arrow">→</span></a></div>
+        <div class="art-track" id="featured-track" tabindex="0" aria-label="Featured artworks"></div><p id="featured-empty" class="catalog-empty" hidden>No paintings in the catalogue yet.</p>
+        <div class="track-footer"><span id="track-position">01 — 06</span><div class="track-line"><span></span></div><span>SELECTED PAINTINGS</span></div>
+      </section>
+      <section id="exhibitions" class="exhibitions section" aria-labelledby="exhibitions-heading">
+        <div class="exhibition-intro reveal"><h2 id="exhibitions-heading">DISCOVER</h2><p>↳&nbsp; EXPLORE THE PAINTINGS, MEET THE ARTIST, AND FOLLOW THE LATEST WORK FROM THE STUDIO.</p></div>
+        <div class="exhibition-list" id="exhibition-list"></div>
+      </section>
+      <footer id="contact" class="contact section">
+        <div class="contact-main reveal"><h2>CONTACT</h2><div class="contact-links"><a href="#contact" data-contact data-scramble="↳ CONTACT THE ARTIST">↳ CONTACT THE ARTIST</a><a href="#artist-info">↳ ABOUT GELLA DELIBA</a></div><div class="socials"><a href="https://www.instagram.com/geladeliba1/" target="_blank" rel="noopener noreferrer" class="pill">INSTAGRAM <span>↗</span></a><a href="https://www.facebook.com/gela.deliba" target="_blank" rel="noopener noreferrer" class="pill">FACEBOOK <span>↗</span></a></div><div class="newsletter"><h3>↳ KEEP IN TOUCH</h3><p>For artwork availability, collaborations, and exhibition enquiries.</p><a class="pill" href="#contact" data-contact>GET IN TOUCH <span>→</span></a></div></div>
+        <div class="footer-bottom"><span>© <span id="year">2026</span> GELLA DELIBA</span><a href="#main">BACK TO TOP ↑</a><span class="replica-note">INDEPENDENT REFERENCE STUDY</span></div>
+      </footer>
+    </div>
+    <section id="gallery-view" class="gallery-view" hidden aria-labelledby="gallery-heading"><div class="gallery-heading"><h1 id="gallery-heading">ALL WORK.</h1><p>↳ FIGURES, JAZZ, AND THE<br>POETRY OF EVERYDAY LIFE.</p></div><div class="gallery-toolbar"><div class="filter-buttons" aria-label="Filter artworks"><button class="pill active" data-filter="all" aria-pressed="true">ALL WORK <span>25</span></button><button class="pill" data-filter="jazz" aria-pressed="false">JAZZ <span>06</span></button></div><span>CLICK A PAINTING TO EXPLORE ↗</span></div><div class="gallery-grid" id="gallery-grid"></div><p id="gallery-empty" class="catalog-empty" hidden></p><div class="gallery-bottom"><a href="/" data-home class="pill">BACK TO STUDIO <span>↳</span></a><a href="#contact" data-contact>ENQUIRIES ↗</a></div></section>
+  </main>
+
+  <div class="rearrange-help" hidden><span>MAKE A LITTLE MESS.</span><p>DRAG THE ROOM TO MOVE THINGS AROUND.<br>CLICK AN OBJECT TO GIVE IT SOME COLOUR.</p><span class="help-small">[ ESC TO EXIT · R TO RESET ]</span></div>
+  <div class="cookie-notice" hidden><span>THIS SITE USES LOCAL STORAGE</span><button class="pill" id="dismiss-notice">OK <span>→</span></button></div>
+  <div class="gallery-wipe" aria-hidden="true" hidden><div class="gallery-wipe-sheet"></div></div>
+  <div class="sr-only" role="status" id="status-message"></div>
+
+  <dialog id="art-dialog" aria-labelledby="dialog-title"><div class="modal-top"><span>SELECTED WORK</span><button id="close-art" class="modal-close">CLOSE (X) <small>ESC</small></button></div><div class="modal-body"><div class="modal-image-wrap"><img id="dialog-image" alt=""></div><div class="modal-info"><span id="dialog-number"></span><h2 id="dialog-title"></h2><p id="dialog-dimensions"></p><p id="dialog-medium">OIL &amp; ACRYLIC ON CANVAS</p><p id="dialog-description" class="artwork-description"></p><div class="availability"><span>AVAILABILITY ON REQUEST</span><strong id="dialog-price" hidden></strong></div><button class="pill" id="enquire-art" type="button" aria-haspopup="dialog">ENQUIRE ABOUT THIS WORK <span>→</span></button></div></div><div class="modal-bottom"><button id="previous-art" aria-label="Previous painting">← PREVIOUS</button><span>← → TO EXPLORE</span><button id="next-art" aria-label="Next painting">NEXT →</button></div></dialog>
+  <dialog id="enquiry-dialog" class="enquiry-dialog" aria-labelledby="enquiry-heading" aria-describedby="enquiry-intro">
+    <button type="button" id="close-enquiry" class="enquiry-close" aria-label="Close enquiry">CLOSE (×) <small>ESC</small></button>
+    <div class="enquiry-layout">
+      <aside class="enquiry-context"><span>GELLA DELIBA STUDIO</span><h2 id="enquiry-heading">LET’S TALK.</h2><p id="enquiry-intro">Ask about a painting, availability, or a collaboration.</p><div id="enquiry-selection" hidden><img id="enquiry-image" alt=""><h3 id="enquiry-art-title"></h3><p id="enquiry-art-medium"></p></div></aside>
+      <form id="enquiry-form" class="enquiry-form">
+        <label for="enquiry-name">YOUR NAME<input id="enquiry-name" name="name" autocomplete="name" required maxlength="120"></label>
+        <label for="enquiry-email">YOUR EMAIL<input id="enquiry-email" name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label for="enquiry-message">YOUR MESSAGE<textarea id="enquiry-message" name="message" rows="5" required minlength="5" maxlength="5000"></textarea></label>
+        <p class="enquiry-note">Your message will be sent to the artist via Deliba Art.</p>
+        <button id="send-enquiry" class="pill" type="submit">SEND ENQUIRY <span>→</span></button>
+        <p id="enquiry-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+  <noscript><style>.loader{display:none}.reveal{opacity:1;transform:none}.scene-fallback{display:block}.hero-copy{opacity:1}</style><p class="noscript-message">Enable JavaScript to explore the interactive studio and gallery. You can still contact the artist through deliba-art.com.</p></noscript>
+</body>
+</html>

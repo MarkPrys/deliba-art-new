@@ -1,0 +1,10 @@
+.DS_Store
+.env*
+!.env.example
+.studio-data/
+.vercel/
+public/
+node_modules/
+# Local reference files; the public scene uses original procedural geometry.
+/david-lee-studio/dist/assets/*
+!/david-lee-studio/dist/assets/deliba/
