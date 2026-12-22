@@ -16,7 +16,7 @@ const room = $('.scene-wrap');
 const artistLink = $('#studio-artwork');
 const artDialog = $('#art-dialog');
 const enquiry = $('#enquiry-dialog');
-const enquiryForm = enquiry.querySelector('form');
+const enquiryForm = enquiry?.querySelector('form');
 const wordmark = $('.wordmark');
 const sound = $('.sound-toggle');
 const audio = createCoastalAudio();
@@ -76,7 +76,7 @@ toggleTheme.addEventListener('click', () => {
 });
 
 function updateLock() {
-  document.body.classList.toggle('locked', roomActive || artDialog.open || enquiry.open);
+  document.body.classList.toggle('locked', roomActive || artDialog.open || !!enquiry?.open);
 }
 function setRoom(active) {
   if (!studio?.ready || roomActive === active) return;
@@ -105,13 +105,13 @@ $('#change-painting').addEventListener('click', () => studio?.changePainting(1))
 document.addEventListener('keydown', event => {
   if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || event.defaultPrevented ||
       event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-      roomActive || artDialog.open || enquiry.open || !studio?.painting || window.scrollY > innerHeight * .8 ||
+      roomActive || artDialog.open || enquiry?.open || !studio?.painting || window.scrollY > innerHeight * .8 ||
       event.target.closest('input, textarea, select, [contenteditable], details')) return;
   event.preventDefault();
   studio.changePainting(event.key === 'ArrowLeft' ? -1 : 1);
 });
 document.addEventListener('keydown', event => {
-  if (!roomActive || artDialog.open || enquiry.open) return;
+  if (!roomActive || artDialog.open || enquiry?.open) return;
   if (event.key === 'Escape') setRoom(false);
   if (event.key.toLowerCase() === 'r' && !event.metaKey && !event.ctrlKey) studio?.reset();
 });
@@ -201,7 +201,7 @@ function renderArt() {
   $('#dialog-description').textContent = art.description;
   $('#dialog-number').textContent = String(artIndex + 1).padStart(2, '0') + ' / ' + String(trackCount).padStart(2, '0');
   $('#full-art').href = art.href;
-  $('#enquire-art').href = art.href + '#contact';
+  if (enquiry) $('#enquire-art').href = art.href + '#contact';
 }
 function moveArt(direction) {
   artIndex = (artIndex + direction + trackCount) % trackCount;
@@ -211,14 +211,14 @@ function moveArt(direction) {
 $('#previous-art').addEventListener('click', () => moveArt(-1));
 $('#next-art').addEventListener('click', () => moveArt(1));
 artDialog.addEventListener('keydown', event => {
-  if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !enquiry.open) {
+  if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !enquiry?.open) {
     event.preventDefault();
     moveArt(event.key === 'ArrowRight' ? 1 : -1);
   }
 });
 $('#close-art').addEventListener('click', () => artDialog.close());
-$('#close-enquiry').addEventListener('click', () => enquiry.close());
-for (const dialog of [artDialog, enquiry]) {
+$('#close-enquiry')?.addEventListener('click', () => enquiry.close());
+for (const dialog of [artDialog, enquiry].filter(Boolean)) {
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
     updateLock();
@@ -244,7 +244,7 @@ function openEnquiry(trigger) {
   updateLock();
   enquiryForm.elements.name.focus({preventScroll: true});
 }
-document.body.classList.toggle('studio-dialogs', typeof enquiry.showModal === 'function');
+document.body.classList.toggle('studio-dialogs', typeof enquiry?.showModal === 'function');
 
 const wipe = $('.gallery-wipe');
 const sheet = $('.gallery-wipe-sheet');
@@ -274,7 +274,7 @@ document.addEventListener('click', event => {
     event.preventDefault();
     if (roomActive) setRoom(false);
     window.scrollTo({top: 0, behavior: reducedMotion ? 'instant' : 'smooth'});
-  } else if (link.hasAttribute('data-contact') && typeof enquiry.showModal === 'function') {
+  } else if (link.hasAttribute('data-contact') && typeof enquiry?.showModal === 'function') {
     event.preventDefault();
     if (!enquiry.open) openEnquiry(link);
   } else if (link.hasAttribute('data-art') && typeof artDialog.showModal === 'function') {

@@ -15,6 +15,9 @@ const previousAssets = await readdir(path.join(out, 'studio-assets/assets')).cat
 });
 if (previousAssets.length) throw new Error('Use a clean output directory without legacy studio-assets/assets.');
 const origin = 'https://www.deliba-art.com';
+const base = process.env.PAGES_BASE_PATH || '';
+if (base && !/^\/[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(base)) throw new Error('Invalid Pages project path');
+const externalContact = base ? origin + '/#contact' : '';
 const {items, ui, translations} = catalog;
 const locales = Object.keys(ui);
 const jazz = items.filter(art => art.category === 'jazz');
@@ -38,7 +41,7 @@ const medium = {
 };
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
 const alternate = (lang, route) => origin + local(lang, route);
-const href = (lang, route) => xml(local(lang, route));
+const href = (lang, route) => xml(base + local(lang, route));
 
 async function write(target, data) {
   const file = path.join(out, target);
@@ -74,7 +77,7 @@ function frame(lang, route, {title, description, art, page, scripts = [], canoni
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="robots" content="${base ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
   <title>${xml(title)}</title>
   <meta name="description" content="${xml(description)}">
   <link rel="canonical" href="${xml(canonical)}">
@@ -86,13 +89,13 @@ function frame(lang, route, {title, description, art, page, scripts = [], canoni
   <meta property="og:url" content="${xml(canonical)}">
   <meta property="og:image" content="${xml(image)}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="${base}/favicon.svg" type="image/svg+xml">
   ${studio ? `<meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="/studio-assets/styles.css">
-  <link rel="stylesheet" href="/studio-assets/integration.css">
+  <link rel="stylesheet" href="${base}/studio-assets/styles.css">
+  <link rel="stylesheet" href="${base}/studio-assets/integration.css">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('studio-theme')==='dark'?'dark':'light'}catch{}</script>
-  <script type="importmap">{"imports":{"three":"/studio-assets/vendor/three.module.js"}}</script>` : '<link rel="stylesheet" href="/site.css">'}
-  <link rel="stylesheet" href="/artwork-crop.css">
+  <script type="importmap">{"imports":{"three":"${base}/studio-assets/vendor/three.module.js"}}</script>` : `<link rel="stylesheet" href="${base}/site.css">`}
+  <link rel="stylesheet" href="${base}/artwork-crop.css">
   ${schema ? `<script type="application/ld+json">${json({'@context': 'https://schema.org', ...schema})}</script>` : ''}
 </head>
 <body>
@@ -112,14 +115,14 @@ function frame(lang, route, {title, description, art, page, scripts = [], canoni
     <a href="${href(lang, '/')}">${xml(l.studio)} <span aria-hidden="true">↗</span></a>
     <div class="social">${social.map(([name, url]) => `<a href="${xml(url)}" rel="me">${name}</a>`).join('')}</div>
   </footer>
-  ${scripts.map(script => `<script type="module" src="/${script}"></script>`).join('\n  ')}`}
+  ${scripts.map(script => `<script type="module" src="${base}/${script}"></script>`).join('\n  ')}`}
 </body>
 </html>\n`;
 }
 
 function preview(art, title, {first = false} = {}) {
-  const candidates = [small(art) + ' 320w', thumb(art) + ' ' + art.thumbnailWidth + 'w'];
-  return framedPhoto(art, true, `<img src="${xml(thumb(art))}" srcset="${xml(candidates.join(', '))}"
+  const candidates = [base + small(art) + ' 320w', base + thumb(art) + ' ' + art.thumbnailWidth + 'w'];
+  return framedPhoto(art, true, `<img src="${xml(base + thumb(art))}" srcset="${xml(candidates.join(', '))}"
     sizes="(max-width: 380px) 90vw, (max-width: 700px) 44vw, (max-width: 1000px) 29vw, 260px"
     width="${art.thumbnailWidth}" height="${art.thumbnailHeight}" alt="${xml(title)}"
     decoding="async"${first ? '' : ' loading="lazy"'}>`);
@@ -138,6 +141,7 @@ function grid(lang, works, isJazz = false) {
 function contactForm(lang, route, art, cssClass, selectable = false) {
   const t = ui[lang];
   const l = labels[lang];
+  if (externalContact) return `<a class="action" href="${externalContact}">${xml(t.contact.title)} ↗</a>`;
   return `<form${cssClass ? ` class="${cssClass}"` : ''} method="post" action="/api/contact" data-contact-form data-sending="${xml(t.statusSending)}" data-success="${xml(t.statusSuccess)}" data-failure="${xml(t.statusError)}">
       <input type="hidden" name="lang" value="${lang}">
       <input type="hidden" name="returnTo" value="${href(lang, route)}">
@@ -180,10 +184,11 @@ for (const lang of locales) {
   const t = ui[lang];
   const l = labels[lang];
   const works = items.map(art => ({...translations[lang][art.id], id: art.id, slug: art.slug,
-    thumbnail: thumb(art), full: art.legacy, width: art.width, height: art.height,
+    thumbnail: base + thumb(art), full: base + art.legacy, width: art.width, height: art.height,
     thumbnailWidth: art.thumbnailWidth, thumbnailHeight: art.thumbnailHeight,
-    href: local(lang, artRoute(art)), medium: medium[lang]}));
-  const home = studioHome({lang, t, l, works, settings: {home: local(lang), gallery: local(lang, '/gallery/')},
+    href: base + local(lang, artRoute(art)), medium: medium[lang]}));
+  const home = studioHome({lang, t, l, works,
+    settings: {base, externalContact, home: base + local(lang), gallery: base + local(lang, '/gallery/')},
     form: (css, selectable) => contactForm(lang, '/', null, css, selectable),
     language: languageMenu(lang, '/'), socials: social, escape: xml, json});
   const studioPage = frame(lang, '/', {title: t.pageTitle, description: t.pageDescription, page: home, studio: true});
@@ -206,20 +211,20 @@ for (const lang of locales) {
     for (const isJazz of (art.category === 'jazz' ? [false, true] : [false])) {
       const route = isJazz ? jazzRoute(art) : canonicalRoute;
       const page = `<div class="artwork">
-        <figure><a href="${xml(art.legacy)}">${framedPhoto(art, false, `<img src="${xml(art.legacy)}" width="${art.width}" height="${art.height}" alt="${xml(title)}" fetchpriority="high">`)}</a></figure>
+        <figure><a href="${xml(base + art.legacy)}">${framedPhoto(art, false, `<img src="${xml(base + art.legacy)}" width="${art.width}" height="${art.height}" alt="${xml(title)}" fetchpriority="high">`)}</a></figure>
         <div class="artwork-copy">
           <a class="text-link" href="${href(lang, isJazz ? '/gallery/jazz/' : '/gallery/')}">← ${xml(isJazz ? 'Jazz' : t.nav.gallery)}</a>
           <p class="eyebrow">${xml(theme)}</p><h1>${xml(title)}</h1>
           <p class="fine">Gela Delibashvili · ${xml(medium[lang])}</p>
           <p class="lede">${xml(description)}</p>
-          <a class="action" href="#contact">${xml(l.enquire)} <span aria-hidden="true">↗</span></a>
+          <a class="action" href="${externalContact || '#contact'}">${xml(l.enquire)} <span aria-hidden="true">↗</span></a>
           <a class="action secondary" href="${href(lang, '/?painting=' + art.slug)}">${xml(l.studio)} <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       ${neighbors(lang, art, isJazz ? jazz : items, isJazz)}
       ${contact(lang, route, art)}`;
       await write(local(lang, route) + 'index.html', frame(lang, route, {title: title + ' | Deliba Art',
-        description, canonicalRoute, art, page, scripts: ['contact.js']}));
+        description, canonicalRoute, art, page, scripts: base ? [] : ['contact.js']}));
     }
   }
 }

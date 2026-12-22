@@ -5,7 +5,7 @@ const themeIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strok
 
 export function studioHome({lang, t, l, works, settings, form, language, socials, escape: e, json}) {
   const s = studioLabels[lang];
-  const {home, gallery} = settings;
+  const {home, gallery, base, externalContact} = settings;
   const first = works[0];
   const picture = (art, lazy = true) => framedPhoto(art, true,
     `<img src="${e(art.thumbnail)}" width="${art.thumbnailWidth}" height="${art.thumbnailHeight}" alt=""${lazy ? ' loading="lazy" decoding="async"' : ''}>`);
@@ -32,7 +32,7 @@ export function studioHome({lang, t, l, works, settings, form, language, socials
   <header class="hud">
     <a class="wordmark" href="${e(home)}" aria-label="Gella Deliba"><span data-scramble="→GELLA">→GELLA</span><span data-scramble="DELIBA">DELIBA</span><small class="wordmark-gesture-hint" role="status" hidden></small></a>
     <div class="hud-top"><span class="studio-location">${e(t.nav.artist)}</span>
-      <a href="#contact" data-contact class="email-link" data-scramble="${e(t.contact.title)}">${e(t.contact.title)}</a>
+      <a href="${externalContact || '#contact'}" data-contact class="email-link" data-scramble="${e(t.contact.title)}">${e(t.contact.title)}</a>
       <div class="hud-controls">${language}<button type="button" class="sound-toggle" aria-pressed="false" hidden>${e(s.soundOff)}</button>
       <button type="button" class="theme-toggle" aria-label="${e(s.dark)}" hidden>${themeIcon}</button></div>
     </div>
@@ -60,7 +60,7 @@ export function studioHome({lang, t, l, works, settings, form, language, socials
     <section class="intro section" id="about">
       <p class="statement reveal">↳ ${e(t.hero.title)}</p>
       <div class="artist-profile reveal"><span>${e(t.nav.artist)}</span><div><h2>GELA DELIBASHVILI</h2><p>${e(t.hero.text)}</p>
-        ${link('#contact', t.contact.title, ' data-contact')}</div></div>
+        ${link(externalContact || '#contact', t.contact.title, ' data-contact')}</div></div>
     </section>
     <section id="works" class="works section" aria-labelledby="works-heading">
       <span id="gallery"></span>
@@ -78,10 +78,10 @@ export function studioHome({lang, t, l, works, settings, form, language, socials
     </section>
     <footer id="contact" class="contact section">
       <div class="contact-main reveal"><h2>${e(t.contact.title)}</h2>
-        <div class="contact-links"><a href="#contact-form" data-contact>↳ ${e(t.contact.title)}</a><a href="#about">↳ ${e(t.nav.artist)}</a></div>
+        <div class="contact-links"><a href="${externalContact || '#contact-form'}" data-contact>↳ ${e(t.contact.title)}</a><a href="#about">↳ ${e(t.nav.artist)}</a></div>
         <div class="socials">${socials.map(([name, url]) => link(url, name, ' rel="me"')).join('')}</div>
         <div class="newsletter"><h3>↳ ${e(t.contact.eyebrow)}</h3><p>${e(t.contact.text)}</p></div>
-        <div id="contact-form">${form('enquiry-form')}</div>
+        ${externalContact ? '' : `<div id="contact-form">${form('enquiry-form')}</div>`}
       </div>
       <div class="footer-bottom"><span>© <span id="year">${new Date().getFullYear()}</span> DELIBA ART</span><a href="#main">↑ DELIBA ART</a></div>
     </footer>
@@ -94,19 +94,19 @@ export function studioHome({lang, t, l, works, settings, form, language, socials
     <div class="modal-body"><div class="modal-image-wrap"><img id="dialog-image" alt=""></div>
       <div class="modal-info"><span id="dialog-number"></span><h2 id="dialog-title"></h2><p id="dialog-theme"></p><p id="dialog-medium"></p>
         <p id="dialog-description" class="artwork-description"></p>
-        ${link(first.href, t.popupSummary, ' id="full-art"')}${link(first.href + '#contact', l.enquire, ' id="enquire-art" data-contact')}</div>
+        ${link(first.href, t.popupSummary, ' id="full-art"')}${link(externalContact || first.href + '#contact', l.enquire, ' id="enquire-art" data-contact')}</div>
     </div>
     <div class="modal-bottom"><button type="button" id="previous-art">← ${e(l.previous)}</button><button type="button" id="next-art">${e(l.next)} →</button></div>
   </dialog>
-  <dialog id="enquiry-dialog" class="enquiry-dialog" aria-labelledby="enquiry-heading">
+  ${externalContact ? '' : `<dialog id="enquiry-dialog" class="enquiry-dialog" aria-labelledby="enquiry-heading">
     <button type="button" id="close-enquiry" class="enquiry-close">${e(s.close)} <small>Esc</small></button>
     <div class="enquiry-layout">
       <div class="enquiry-context"><span>DELIBA ART</span><h2 id="enquiry-heading">${e(t.contact.title)}</h2>
         <p>${e(t.contact.text)}</p><div id="enquiry-selection" hidden><img id="enquiry-image" alt=""><h3 id="enquiry-art-title"></h3><p id="enquiry-art-medium"></p></div></div>
       ${form('enquiry-form', true)}
     </div>
-  </dialog>
+  </dialog>`}
   <script type="application/json" id="studio-data">${json({works, labels: s})}</script>
-  <script type="module" src="/contact.js"></script>
-  <script type="module" src="/studio-assets/app.js"></script>`;
+  ${externalContact ? '' : '<script type="module" src="/contact.js"></script>'}
+  <script type="module" src="${base}/studio-assets/app.js"></script>`;
 }

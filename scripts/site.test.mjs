@@ -116,6 +116,40 @@ test('jazz pages keep navigation inside jazz and canonicalize to the original ar
   }
 });
 
+test('GitHub Pages serves the gallery and WebGL assets inside the project subdirectory', async () => {
+  const base = '/deliba-art-new';
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'deliba-pages-'));
+  try {
+    execFileSync(process.execPath, ['scripts/build.mjs', dir], {
+      cwd: root, env: {...process.env, PAGES_BASE_PATH: base},
+    });
+    const files = new Set(await readdir(dir, {recursive: true}));
+    function checkLink(url) {
+      assert(url.startsWith(base + '/'), url);
+      const target = url.slice(base.length + 1).split(/[?#]/)[0];
+      assert(files.has(!target || target.endsWith('/') ? target + 'index.html' : target), url);
+    }
+    for (const file of files) {
+      if (!file.endsWith('.html') || file.startsWith('google')) continue;
+      const html = await readFile(path.join(dir, file), 'utf8');
+      assert.match(html, /content="noindex,follow"/);
+      assert.doesNotMatch(html, /\/api\/contact|<form\b/);
+      for (const [, url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) checkLink(url);
+      for (const [, set] of html.matchAll(/srcset="([^"]+)"/g)) {
+        for (const item of set.split(', ')) checkLink(item.split(' ')[0]);
+      }
+      if (!html.includes('id="studio-data"')) continue;
+      assert(html.includes('https://www.deliba-art.com/#contact'));
+      checkLink(JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/)[1]).imports.three);
+      const data = JSON.parse(html.match(/id="studio-data">(.*?)<\/script>/)[1]);
+      assert.equal(data.works.length, 25);
+      for (const work of data.works) [work.full, work.thumbnail, work.href].forEach(checkLink);
+    }
+  } finally {
+    await rm(dir, {recursive: true, force: true});
+  }
+});
+
 test('legacy images are byte-identical and only approved assets ship', async () => {
   const legacy = path.join(root, 'david-lee-studio/dist');
   for (const art of catalog.items) {
