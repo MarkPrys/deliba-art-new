@@ -7,8 +7,10 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 const {works, labels} = JSON.parse($('#studio-data').textContent);
 const painting = new URLSearchParams(location.search).get('painting');
 const selected = works.find(art => art.slug === painting);
-const studioWorks = (selected ? [selected, ...works.filter(art => art !== selected).slice(0, 6)] : works.slice(0, 7))
-  .map((art, index) => ({...art, image: index === 0 ? art.full : art.thumbnail}));
+const initialPainting = selected ? works.indexOf(selected) : 0;
+const studioWorks = works.map((art, index) => ({
+  ...art, image: index === initialPainting ? art.full : art.thumbnail,
+}));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const room = $('.scene-wrap');
 const artistLink = $('#studio-artwork');
@@ -86,15 +88,13 @@ function setRoom(active) {
   $('.main-nav').hidden = active;
   $('.rearrange-nav').hidden = !active;
   $('.rearrange-help').hidden = !active;
-  $('.rearrange-button').setAttribute('aria-pressed', String(active));
   studio.setRearrange(active);
   if (active) $('#exit-room').focus();
   else {
     window.scrollTo({top: roomScroll, behavior: 'instant'});
-    $('.rearrange-button').focus({preventScroll: true});
+    wordmark.focus({preventScroll: true});
   }
 }
-$('.rearrange-button').addEventListener('click', () => setRoom(true));
 $('#exit-room').addEventListener('click', () => setRoom(false));
 $('#reset-room').addEventListener('click', () => {
   studio?.reset();
@@ -132,6 +132,10 @@ function showCoast() {
 }
 bindWordmarkGesture(wordmark, $('.wordmark-gesture-hint'), {
   getScroll: () => window.scrollY,
+  rearrange(scroll) {
+    setRoom(true);
+    if (roomActive) roomScroll = scroll;
+  },
   holdLabel: labels.hold,
   closeLabel: labels.close + ': ' + labels.coast,
   unlock(scroll) {
@@ -328,14 +332,13 @@ try {
     dark: theme(),
     reducedMotion,
     artworks: studioWorks,
+    initialPainting,
     onProgress: () => {},
     onReady() {
       clearTimeout(loadingDeadline);
       $('#studio-failure').hidden = true;
       room.classList.remove('studio-loading');
-      $('.rearrange-button').hidden = false;
-      $('.rearrange-button').disabled = false;
-      $('.painting-steps').hidden = studio.textures.length < 2;
+      $('.painting-steps').hidden = !studio.painting || studio.textures.length < 2;
       showCoast();
     },
     onError(error) {

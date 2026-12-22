@@ -224,6 +224,8 @@ export function hangCollection(room, textures) {
   });
   return index => canvases.forEach((canvas,i)=>{
     const map = textures[(index+i+1)%textures.length];
+    canvas.visible=Boolean(map);
+    if(!map)return;
     const ratio = map.image.width*map.repeat.x/(map.image.height*map.repeat.y);
     const size = spots[i][4];
     canvas.material[4].map=map;

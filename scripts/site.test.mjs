@@ -55,6 +55,7 @@ test('the restored WebGL studio shares real artwork links with the static galler
     const home = await page(lang, '/');
     assert.equal(await page(lang, '/studio/'), home);
     assert.match(home, /<canvas id="studio-canvas"><\/canvas>/);
+    assert.doesNotMatch(home, /class="pill rearrange-button"/);
     assert.match(home, /"three":"\/studio-assets\/vendor\/three\.module\.js"/);
     assert.match(home, /src="\/studio-assets\/app\.js"/);
     assert(home.includes(`href="${localized(lang, '/gallery/')}" data-gallery`));

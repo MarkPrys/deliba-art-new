@@ -2,7 +2,6 @@ import {studioLabels} from '../content/studio-interface.mjs';
 import {framedPhoto} from '../david-lee-studio/dist/artwork-crop.js';
 
 const themeIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 18h6M10 21h4M9 15c0-3-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7v1H9z"/><path d="M12 0v2M3 3l2 2M19 5l2-2M0 10h3M21 10h3"/></svg>';
-const dots = '<svg aria-hidden="true" class="dots" viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg>';
 
 export function studioHome({lang, t, l, works, settings, form, language, socials, escape: e, json}) {
   const s = studioLabels[lang];
@@ -39,7 +38,6 @@ export function studioHome({lang, t, l, works, settings, form, language, socials
     </div>
     <a class="scroll-cue" href="#about">${e(s.scroll)} ${icon('↓')}</a>
     <nav class="main-nav" aria-label="Deliba Art">
-      <button type="button" class="pill rearrange-button" aria-label="${e(s.rearrange)}" aria-pressed="false" disabled hidden><span data-scramble="${e(s.rearrange)}">${e(s.rearrange)}</span>${dots}</button>
       <a class="pill" href="#gallery"><span data-scramble="${e(t.gallery.title)}">${e(t.nav.gallery)}</span>${icon('→', 'arrow')}</a>
       <a class="pill" href="#exhibitions"><span data-scramble="${e(s.explore)}">${e(s.explore)}</span>${icon('→', 'arrow')}</a>
       <a class="pill" href="#contact"><span data-scramble="${e(t.nav.contact)}">${e(t.nav.contact)}</span>${icon('→', 'arrow')}</a>

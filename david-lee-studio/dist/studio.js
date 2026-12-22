@@ -30,7 +30,8 @@ export class Studio{
     this.rearranging=false;
     this.gallery=options.gallery??false;
     this.dark=options.dark;
-    this.paintingIndex=0;
+    this.paintingIndex=options.initialPainting??0;
+    this.requestedIndex=this.paintingIndex;
     this.textureIndex=0;
     this.mouse=new THREE.Vector2();
     this.smoothMouse=new THREE.Vector2();
@@ -91,11 +92,10 @@ export class Studio{
     this.frame=requestAnimationFrame(this.animate);
   }
 
-  async load(){
-    const manager=new THREE.LoadingManager();
-    manager.onProgress=(_,loaded,total)=>this.options.onProgress(Math.min(.95,loaded/total));
-    const loader=new THREE.TextureLoader(manager);
-    const textureJobs=(this.options.artworks??studioArtworks).map(art=>loader.loadAsync(art.image).then(texture=>{
+  loadTexture(index){
+    if(this.textureJobs[index])return this.textureJobs[index];
+    const art=this.artworks[index];
+    this.textureJobs[index]=this.loader.loadAsync(art.image).then(texture=>{
       texture.userData.artwork=art;
       texture.colorSpace=THREE.SRGBColorSpace;
       texture.anisotropy=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());
@@ -105,11 +105,35 @@ export class Studio{
         texture.offset.set(crop.left,crop.bottom);
         texture.repeat.set(crop.width,crop.height);
       }
+      this.textures[index]=texture;
       return texture;
-    }).catch(()=>null));
+    }).catch(()=>{
+      delete this.textureJobs[index];
+      return null;
+    });
+    return this.textureJobs[index];
+  }
+
+  async loadCollection(index){
+    // Load the main canvas, the easel and the two side paintings as one set.
+    const count=this.artworks.length;
+    await Promise.all(Array.from({length:Math.min(count,4)},(_,offset)=>
+      this.loadTexture((index+offset)%count)));
+  }
+
+  async load(){
+    const manager=new THREE.LoadingManager();
+    manager.onProgress=(_,loaded,total)=>{if(!this.ready)this.options.onProgress(Math.min(.95,loaded/total))};
+    this.loader=new THREE.TextureLoader(manager);
+    this.artworks=this.options.artworks??studioArtworks;
+    this.textures=new Array(this.artworks.length);
+    this.textureJobs=[];
     try{
-      const textures=await Promise.all(textureJobs);
-      this.textures=textures.filter(Boolean);
+      await this.loadCollection(this.paintingIndex);
+      if(!this.textures[this.paintingIndex]){
+        this.paintingIndex=this.requestedIndex=this.textures.findIndex(Boolean);
+        if(this.paintingIndex>=0)await this.loadCollection(this.paintingIndex);
+      }
       const meshes=createFurniture();
       this.valley=createValley();
       this.scene.add(this.valley.sky);
@@ -140,7 +164,7 @@ export class Studio{
           }
         }
       }
-      if(this.textures.length)this.addPainting();
+      if(this.paintingIndex>=0)this.addPainting();
       else document.getElementById('change-painting').hidden=true;
       this.ready=true;
       this.applyTheme(true);
@@ -178,7 +202,7 @@ export class Studio{
 
   addPainting(){
     const geometry=new THREE.BoxGeometry(.05,1.4,1.4);
-    this.paintingMaterial=new THREE.MeshBasicMaterial({toneMapped:false,map:this.textures[0]});
+    this.paintingMaterial=new THREE.MeshBasicMaterial({toneMapped:false,map:this.textures[this.paintingIndex]});
     // BoxGeometry's +X face is the only painted surface.
     const materials=Array(6).fill(this.material);
     materials[0]=this.paintingMaterial;
@@ -193,11 +217,20 @@ export class Studio{
     this.clickTargets.push(this.painting);
   }
 
-  changePainting(step=1){
+  async changePainting(step=1){
     if(!this.ready||!this.painting)return;
-    this.paintingIndex=(this.paintingIndex+step+this.textures.length)%this.textures.length;
-    this.paintingMaterial.map=this.textures[this.paintingIndex];
-    this.fitPainting();
+    const count=this.textures.length;
+    const request=this.requestedIndex=(this.requestedIndex+step+count)%count;
+    for(let i=0;i<count;i++){
+      const index=(request+i*step+count)%count;
+      await this.loadCollection(index);
+      if(request!==this.requestedIndex)return;
+      if(!this.textures[index])continue;
+      this.paintingIndex=this.requestedIndex=index;
+      this.paintingMaterial.map=this.textures[index];
+      this.fitPainting();
+      return;
+    }
   }
 
   fitPainting(){
@@ -206,13 +239,19 @@ export class Studio{
     this.painting.scale.set(1,Math.min(1,1/ratio),Math.min(1,ratio));
     this.updateCollection(this.paintingIndex);
     this.options.onPaintingChange?.(this.textures[this.paintingIndex].userData.artwork,this.paintingIndex,this.textures.length);
+    const count=this.textures.length;
+    void this.loadTexture((this.paintingIndex+count-1)%count);
+    void this.loadTexture((this.paintingIndex+4)%count);
   }
 
-  paint(mesh){
+  async paint(mesh){
     if(!this.textures.length)return;
     this.textureIndex=(this.textureIndex+1)%this.textures.length;
+    const index=mesh.userData.paintIndex=this.textureIndex;
+    const map=await this.loadTexture(index);
+    if(!map||mesh.userData.paintIndex!==index)return;
     if(mesh.material!==this.material)mesh.material.dispose();
-    mesh.material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,metalness:.05,map:this.textures[this.textureIndex]});
+    mesh.material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,metalness:.05,map});
   }
 
   setDark(dark){this.dark=dark;this.applyTheme()}

@@ -259,7 +259,7 @@ export const artworks = [
 ];
 
 export const featuredArtworks = artworks.slice(0, 6);
-export const studioArtworks = artworks.slice(0, 7);
+export const studioArtworks = artworks;
 const artworkStories = {
   umbrella: 'Parisian freedom beneath a blue umbrella.',
   breath: 'Jazz improvisation becomes colour and movement.',

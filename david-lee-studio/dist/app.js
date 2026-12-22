@@ -368,9 +368,8 @@ function toggleRoom(force){
   $('.rearrange-nav').hidden=!next;
   $('.rearrange-help').hidden=!next;
   $('.cookie-notice').hidden=true;
-  $('.rearrange-button').setAttribute('aria-pressed',String(next));
   studio.setRearrange(next);
-  if(!next){window.scrollTo({top:savedScroll,behavior:'instant'});$('.rearrange-button').focus({preventScroll:true})}
+  if(!next){window.scrollTo({top:savedScroll,behavior:'instant'});$('.wordmark').focus({preventScroll:true})}
   else $('#exit-room').focus();
 }
 
@@ -390,6 +389,11 @@ function revealLandscape(){
 }
 bindWordmarkGesture($('.wordmark'),$('.wordmark-gesture-hint'),{
   getScroll:()=>isGallery?returnScroll:window.scrollY,
+  rearrange(scroll){
+    if(isGallery)showGallery(false);
+    toggleRoom(true);
+    if(roomActive)savedScroll=scroll;
+  },
   unlock(scroll){
     landscapeStartScroll=scroll;
     landscapeUnlocked=true;
@@ -407,7 +411,6 @@ bindWordmarkGesture($('.wordmark'),$('.wordmark-gesture-hint'),{
   },
 });
 
-$('.rearrange-button').addEventListener('click',()=>toggleRoom());
 $('#exit-room').addEventListener('click',()=>toggleRoom(false));
 $('#reset-room').addEventListener('click',()=>{studio?.reset();status.textContent='Studio reset to its original arrangement.'});
 $('#change-painting').addEventListener('click',()=>studio?.changePainting());
@@ -442,7 +445,7 @@ try{
   studio=new Studio({
     reducedMotion,
     gallery:isGallery,
-    artworks:artworks.slice(0,7),
+    artworks:artworks.map((art,i)=>({...art,image:i===0?art.image:art.thumbnail})),
     dark:document.documentElement.dataset.theme==='dark',
     onProgress:value=>{if(!loadingDone)loader.dataset.progress=String(Math.round(value*100)).padStart(2,'0')+'%'},
     onReady:()=>{clearTimeout(loadingTimeout);finishLoading();revealLandscape()},
